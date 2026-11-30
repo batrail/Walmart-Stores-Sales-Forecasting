@@ -116,8 +116,8 @@ source("models/random-forests.R")
 
 The scripts train each model, print validation metrics (WMAE and MAE), and write prediction outputs to `models/outputs/`:
 - `models/outputs/baseline_predictions.rds`: Baseline validation predictions.
-- `models/outputs/decision_tree_predictions.rds`: Decision tree test set predictions.
+- `models/outputs/decision_tree_predictions.rds`: Decision tree validation predictions.
 - `models/outputs/lm_predictions.rds`: Linear regression validation predictions.
-- `models/outputs/random_forests_predictions.rds`: Random forest test set predictions.
+- `models/outputs/random_forests_predictions.rds`: Random forest validation predictions.
 
 > **Note on Package Dependencies**: `linearRegression.R` requires `fixest`. `decisionTree.R` requires `tidymodels` and `rpart` (included with base R). `random-forests.R` requires `tidymodels` and `ranger` (utilizing `parallel` for multi-threading). All model scripts set `set.seed(42)` for deterministic execution.

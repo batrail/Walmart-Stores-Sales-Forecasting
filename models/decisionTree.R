@@ -6,21 +6,16 @@ source("scripts/eval-wmae.R")
 
 # The repository's tracked clean data directory uses uppercase "Data".
 clean_path <- file.path("Data", "clean", "train_merged_clean.rds")
-test_path  <- file.path("Data", "clean", "test_merged_clean.rds")
 out_dir    <- file.path("models", "outputs")
 
 if (!file.exists(clean_path)) {
   stop("Missing ", clean_path, ". Run scripts/data-cleaning.R first.")
-}
-if (!file.exists(test_path)) {
-  stop("Missing ", test_path, ". Run scripts/data-cleaning.R first.")
 }
 if (!dir.exists(out_dir)) {
   dir.create(out_dir, recursive = TRUE)
 }
 
 train_merged <- readRDS(clean_path)
-test_raw     <- readRDS(test_path)
 
 prep_df <- function(df) {
   df |>
@@ -31,8 +26,6 @@ train_set <- train_merged |> filter(split == "train") |> prep_df()
 
 valid_set_raw <- train_merged |> filter(split == "valid")
 valid_set <- valid_set_raw |> prep_df()
-
-test_clean <- test_raw |> prep_df()
 
 tree_model <- decision_tree(
   tree_depth = 20L,
@@ -67,11 +60,3 @@ saveRDS(
   valid_pred |> select(Date, Store, Dept, IsHoliday, Weekly_Sales, pred),
   file.path(out_dir, "decision_tree_predictions.rds")
 )
-
-test_preds <- predict(tree_fit, new_data = test_clean)
-
-tree_output <- test_raw |>
-  mutate(sales = test_preds$.pred) |>
-  select(date = Date, store = Store, dept = Dept, sales)
-
-saveRDS(tree_output, file.path(out_dir, "decision_tree_predictions.rds"))

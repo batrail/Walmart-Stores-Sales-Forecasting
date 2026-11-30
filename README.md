@@ -64,9 +64,9 @@ Walmart-Stores-Sales-Forecasting/
 ├── models/                          # Model training scripts, outputs, and documentation
 │   ├── outputs/                     # Exported validation predictions for model evaluation
 │   │   ├── baseline_predictions.rds       # Baseline validation predictions
-│   │   ├── decision_tree_predictions.rds  # Decision tree test set predictions
+│   │   ├── decision_tree_predictions.rds  # Decision tree validation predictions
 │   │   ├── lm_predictions.rds             # Linear regression validation predictions
-│   │   └── random_forests_predictions.rds # Random forest test set predictions
+│   │   └── random_forests_predictions.rds # Random forest validation predictions
 │   ├── baseline-historical-average.R      # Historical group average baseline script
 │   ├── decisionTree.R              # Decision tree script
 │   ├── linearRegression.R          # Linear regression script

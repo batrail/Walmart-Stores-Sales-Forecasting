@@ -9,15 +9,11 @@ set.seed(42)
 source("scripts/eval-wmae.R")
 #set paths for later use
 clean_path <- file.path("data", "clean", "train_merged_clean.rds")
-test_path  <- file.path("data", "clean", "test_merged_clean.rds")
 out_dir    <- file.path("models", "outputs")
 
 #checking of directory existence/file existence
 if (!file.exists(clean_path)) {
   stop("Missing ", clean_path, ". Run scripts/data-cleaning.R first.")
-}
-if (!file.exists(test_path)) {
-  stop("Missing ", test_path, ". Run scripts/data-cleaning.R first.")
 }
 
 if (!dir.exists(out_dir)) {
@@ -26,7 +22,6 @@ if (!dir.exists(out_dir)) {
 
 #read-only load
 train_merged <- readRDS(clean_path)
-test_raw     <- readRDS(test_path)
 
 #removes split to be able to properly predict
 prep_df <- function(df) {
@@ -34,9 +29,9 @@ prep_df <- function(df) {
     select(-any_of(c("split", "Date")))
 }
 #establishing variables to use for model
-train_set  <- train_merged |> filter(split == "train") |> prep_df()
-valid_set  <- train_merged |> filter(split == "valid") |> prep_df()
-test_clean <- test_raw |> prep_df()
+train_set     <- train_merged |> filter(split == "train") |> prep_df()
+valid_set_raw <- train_merged |> filter(split == "valid")
+valid_set     <- valid_set_raw |> prep_df()
 
 #random forest setup
 #ranger allows for faster model operation since it uses multi threading
@@ -53,7 +48,7 @@ rf_workflow <- workflow() |>
 rf_fit <- fit(rf_workflow, data = train_set)
 
 #evaluate on validation set using WMAE and MAE
-valid_pred <- valid_set |>
+valid_pred <- valid_set_raw |>
   mutate(pred = predict(rf_fit, new_data = valid_set)$.pred)
 
 val_wmae <- calc_wmae(valid_pred$Weekly_Sales, valid_pred$pred, valid_pred$IsHoliday)
@@ -61,17 +56,8 @@ val_mae  <- mean(abs(valid_pred$Weekly_Sales - valid_pred$pred), na.rm = TRUE)
 
 message(sprintf("Random Forest WMAE: $%.2f | MAE: $%.2f", val_wmae, val_mae))
 
-#generate test predictions formatted as date, store, dept, sales
-test_preds <- predict(rf_fit, new_data = test_clean)
-
-#output setup for output file
-rf_output <- test_raw |>
-  mutate(sales = test_preds$.pred) |>
-  select(
-    date = Date,
-    store = Store,
-    dept = Dept,
-    sales
-  )
+#save validation predictions
+rf_output <- valid_pred |>
+  select(Date, Store, Dept, IsHoliday, Weekly_Sales, pred)
 
 saveRDS(rf_output, file.path(out_dir, "random_forests_predictions.rds"))
