@@ -12,7 +12,7 @@ All models are evaluated on the identical 52-week chronological validation split
 | :--- | :---: | :---: | :--- |
 | **Historical Group Average (Baseline)** | **$3,275.77** | **$2,968.86** | [`baseline-historical-average.R`](baseline-historical-average.R) |
 | **Linear Regression** | **$3,527.71** | **$3,167.86** | [`linearRegression.R`](linearRegression.R) |
-| **Decision Tree** | *TBD* | *TBD* | *Pending* |
+| **Decision Tree** | **$5,020.83** | **$4,503.26** | [`decisionTree.R`](decisionTree.R) |
 | **Random Forest** | **$3,177.41** | **$2,749.69** | [`random-forests.R`](random-forests.R) |
 
 ---
@@ -60,6 +60,23 @@ Implemented in [`linearRegression.R`](linearRegression.R) using `fixest::feols`,
 
 ---
 
+## Decision Tree Model Breakdown
+
+Implemented in [`decisionTree.R`](decisionTree.R) using `tidymodels` with the `rpart` engine (`tree_depth = 20L`, `min_n = 20L`, `cost_complexity = 0.0001`).
+
+### Error Breakdown: Routine vs. Holiday Weeks
+
+| Segment | Records | Share of Validation | Mean Absolute Error (MAE) | Metric Weight |
+| :--- | :---: | :---: | :---: | :---: |
+| **Non-Holiday Weeks** (`IsHoliday == FALSE`) | 142,395 | 92.2% | **$4,319.39** | 1× |
+| **Holiday Weeks** (`IsHoliday == TRUE`) | 11,991 | 7.8% | **$6,686.75** | 5× |
+| **Overall Weighted (WMAE)** | **154,386** | **100.0%** | **$5,020.83** | — |
+
+### Key Observations & Comparison to Baseline
+[TODO: Tristen please put your eval here]
+
+---
+
 ## Random Forest Model Breakdown
 
 Implemented in [`random-forests.R`](random-forests.R) using `tidymodels` with the `ranger` engine (`trees = 500`, `mtry = 10L`, `min_n = 1L`, multi-threaded via `parallel::detectCores()`).
@@ -90,13 +107,17 @@ source("models/baseline-historical-average.R")
 # Fixed-Effects Linear Regression (requires fixest)
 source("models/linearRegression.R")
 
+# Decision Tree (requires tidymodels, rpart)
+source("models/decisionTree.R")
+
 # Random Forest (requires tidymodels, ranger)
 source("models/random-forests.R")
 ```
 
 The scripts train each model, print validation metrics (WMAE and MAE), and write prediction outputs to `models/outputs/`:
 - `models/outputs/baseline_predictions.rds`: Baseline validation predictions.
+- `models/outputs/decision_tree_predictions.rds`: Decision tree test set predictions.
 - `models/outputs/lm_predictions.rds`: Linear regression validation predictions.
 - `models/outputs/random_forests_predictions.rds`: Random forest test set predictions.
 
-> **Note on Package Dependencies**: `linearRegression.R` requires `fixest`. `random-forests.R` requires `tidymodels` and `ranger` (utilizing `parallel` for multi-threading). All model scripts set `set.seed(42)` for deterministic execution.
+> **Note on Package Dependencies**: `linearRegression.R` requires `fixest`. `decisionTree.R` requires `tidymodels` and `rpart` (included with base R). `random-forests.R` requires `tidymodels` and `ranger` (utilizing `parallel` for multi-threading). All model scripts set `set.seed(42)` for deterministic execution.

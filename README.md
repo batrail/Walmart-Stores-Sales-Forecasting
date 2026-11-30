@@ -64,9 +64,11 @@ Walmart-Stores-Sales-Forecasting/
 ├── models/                          # Model training scripts, outputs, and documentation
 │   ├── outputs/                     # Exported validation predictions for model evaluation
 │   │   ├── baseline_predictions.rds       # Baseline validation predictions
+│   │   ├── decision_tree_predictions.rds  # Decision tree test set predictions
 │   │   ├── lm_predictions.rds             # Linear regression validation predictions
 │   │   └── random_forests_predictions.rds # Random forest test set predictions
 │   ├── baseline-historical-average.R      # Historical group average baseline script
+│   ├── decisionTree.R              # Decision tree script
 │   ├── linearRegression.R          # Linear regression script
 │   ├── random-forests.R            # Random forest script
 │   └── README.md                   # Model evaluation results and error breakdown
@@ -98,7 +100,7 @@ install.packages(c(
 ))
 ```
 
-*(Note: Multi-threading in `models/random-forests.R` utilizes `parallel`, which is included with base R).*
+*(Note: Multi-threading in `models/random-forests.R` utilizes `parallel`, and `models/decisionTree.R` uses `rpart`, both of which are included with base R).*
 
 ---
 
@@ -244,6 +246,9 @@ source("models/baseline-historical-average.R")
 
 # Fixed-Effects Linear Regression
 source("models/linearRegression.R")
+
+# Decision Tree
+source("models/decisionTree.R")
 
 # Random Forest
 source("models/random-forests.R")
