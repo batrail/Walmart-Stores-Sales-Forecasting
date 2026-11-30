@@ -121,3 +121,9 @@ The scripts train each model, print validation metrics (WMAE and MAE), and write
 - `models/outputs/random_forests_predictions.rds`: Random forest validation predictions.
 
 > **Note on Package Dependencies**: `linearRegression.R` requires `fixest`. `decisionTree.R` requires `tidymodels` and `rpart` (included with base R). `random-forests.R` requires `tidymodels` and `ranger` (utilizing `parallel` for multi-threading). All model scripts set `set.seed(42)` for deterministic execution.
+
+For more model comparison, generate the aggregate weekly sales overlay chart (`figures/model-comparison-weekly-sales.png`):
+
+```r
+source("scripts/plot-model-comparison.R")
+```

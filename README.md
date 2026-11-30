@@ -57,9 +57,10 @@ Walmart-Stores-Sales-Forecasting/
 │
 ├── docs/                           # Deliverable reports and documentation
 │   └── Report.pdf                  # Project report draft (problem, EDA, methodologies)
-├── figures/                        # Exploratory data visualizations
+├── figures/                        # Exploratory and model comparison visualizations
 │   ├── avg-weekly-sales-by-size.png    # Store size vs. mean sales by store type
 │   ├── feature-correlation-matrix.png  # Correlation matrix across features and sales
+│   ├── model-comparison-weekly-sales.png # Actuals vs. model predictions overlay
 │   └── weekly-sales-YoY.png            # Year-over-Year weekly sales seasonality
 ├── models/                          # Model training scripts, outputs, and documentation
 │   ├── outputs/                     # Exported validation predictions for model evaluation
@@ -80,6 +81,7 @@ Walmart-Stores-Sales-Forecasting/
     ├── eda-correlation-matrix.R    # EDA 2: Feature correlation matrix heatmap
     ├── eda-sales-by-size.R         # EDA 3: Store size vs. mean weekly sales by type
     ├── eval-wmae.R                 # WMAE evaluation metric calculation function
+    ├── plot-model-comparison.R     # Model comparison overlay plot (actuals vs. predictions)
     └── summary-means.R             # Feature means comparison dataframe (for RStudio exploration)
 ```
 
@@ -262,6 +264,13 @@ When executed, each model script:
 - Saves standardized validation prediction tables into `models/outputs/`.
 
 For complete benchmark scores, metric comparisons across models, and in-depth error breakdowns (holiday vs. non-holiday performance), refer to [`models/README.md`](models/README.md).
+
+#### 3. Visualizing Model Comparisons
+Once all four model scripts have been run and their outputs exist in `models/outputs/`, generate the aggregate weekly sales overlay chart (`figures/model-comparison-weekly-sales.png`):
+
+```r
+source("scripts/plot-model-comparison.R")
+```
 
 ---
 
