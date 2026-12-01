@@ -73,7 +73,9 @@ Implemented in [`decisionTree.R`](decisionTree.R) using `tidymodels` with the `r
 | **Overall Weighted (WMAE)** | **154,386** | **100.0%** | **$5,020.83** | — |
 
 ### Key Observations & Comparison to Baseline
-[TODO: Tristen please put your eval here]
+- **Worst Performer**: The decision tree achieved a validation WMAE of **$5,020.83** (+$1,745.06 worse than baseline) and an approximate MAE of **$4,503.22** (+$1,534.36 over baseline). 
+- **High Error Across Segments**: Non-holiday MAE was **$4,319.39** (+$1,459.41 vs. baseline), while holiday MAE reached **$6,686.75** (+$2,422.63). Holiday MAE was 54.8% higher than non-holiday MAE.
+- **Single-Tree Limitation**: The tree’s larger errors suggest that a single set of recursive splits did not capture the sales patterns as effectively as the baseline’s store-department averages or the random forest’s ensemble. Holiday errors, weighted 5×, raised WMAE by about **$517.61** over unweighted MAE.
 
 ---
 
