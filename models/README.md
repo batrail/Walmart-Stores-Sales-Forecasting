@@ -73,9 +73,9 @@ Implemented in [`decisionTree.R`](decisionTree.R) using `tidymodels` with the `r
 | **Overall Weighted (WMAE)** | **154,386** | **100.0%** | **$5,020.83** | — |
 
 ### Key Observations & Comparison to Baseline
-- **Worst Performer**: The decision tree achieved a validation WMAE of **$5,020.83** (+$1,745.06 worse than baseline) and an approximate MAE of **$4,503.22** (+$1,534.36 over baseline). 
+- **Worst Performer**: The decision tree achieved a validation WMAE of **$5,020.83** (+$1,745.06 worse than baseline) and an approximate MAE of **$4,503.26** (+$1,534.40 over baseline). 
 - **High Error Across Segments**: Non-holiday MAE was **$4,319.39** (+$1,459.41 vs. baseline), while holiday MAE reached **$6,686.75** (+$2,422.63). Holiday MAE was 54.8% higher than non-holiday MAE.
-- **Single-Tree Limitation**: The tree’s larger errors suggest that a single set of recursive splits did not capture the sales patterns as effectively as the baseline’s store-department averages or the random forest’s ensemble. Holiday errors, weighted 5×, raised WMAE by about **$517.61** over unweighted MAE.
+- **Single-Tree Limitation**: The tree’s larger errors suggest that a single set of recursive splits did not capture the sales patterns as effectively as the baseline’s store-department averages or the random forest’s ensemble. Holiday errors, weighted 5×, raised WMAE by about **$517.57** over unweighted MAE.
 
 ---
 
@@ -92,9 +92,10 @@ Implemented in [`random-forests.R`](random-forests.R) using `tidymodels` with th
 | **Overall Weighted (WMAE)** | **154,386** | **100.0%** | **$3,177.41** | — |
 
 ### Key Observations & Comparison to Baseline
-- **Top Performer**: Achieved the lowest overall error among evaluated models (pre-decision tree implementation and testing) with a validation WMAE of **$3,177.41** (-$98.36 improvement over baseline) and unweighted MAE of **$2,749.69** (-$219.17 improvement over baseline).
+- **Top Performer**: Achieved the lowest overall error among evaluated models with a validation WMAE of **$3,177.41** (-$98.36 improvement over baseline) and unweighted MAE of **$2,749.69** (-$219.17 improvement over baseline).
 - **Routine Week Strength**: Drove substantial accuracy gains during non-holiday periods, reducing MAE to **$2,597.74** (-$262.24 vs. baseline $2,859.98).
 - **Holiday Extrapolation Limit**: Holiday MAE remained elevated at **$4,554.15** (+290.03 over baseline holiday error), as tree ensembles cannot extrapolate sales volume beyond historical partition boundaries during unprecedented peak surges. Strong non-holiday performance compensated to achieve the best overall WMAE.
+- **Future Work**: Exploring **boosted trees** (such as gradient boosting or XGBoost) is the logical next step to capture sharp holiday spikes through sequential error-correction.
 
 ---
 

@@ -56,7 +56,6 @@ Walmart-Stores-Sales-Forecasting/
 │       └── README.md               # Summary of cleaning steps
 │
 ├── docs/                           # Deliverable reports and documentation
-│   └── Report.pdf                  # Project report draft (problem, EDA, methodologies)
 ├── figures/                        # Exploratory and model comparison visualizations
 │   ├── avg-weekly-sales-by-size.png    # Store size vs. mean sales by store type
 │   ├── feature-correlation-matrix.png  # Correlation matrix across features and sales
@@ -124,7 +123,7 @@ install.packages(c(
 source("scripts/data-cleaning.R")
 ```
 
-The script will generate the cleaned datasets (`features_clean.rds`, `train_merged_clean.rds`, and `test_merged_clean.rds`) and save them into `data/clean/`.
+The script will generate the cleaned datasets (`features_clean.rds`, `train_merged_clean.rds`, and `test_merged_clean.rds`) and save them into `data/clean/`. *(Note: `test.csv` / `test_merged_clean.rds` was excluded from modeling and evaluation because it lacks `Weekly_Sales` and is strictly for Kaggle competition submissions.)*
 
 ---
 
@@ -170,12 +169,14 @@ source("scripts/eda-sales-by-size.R")         # Store size vs. mean sales by typ
 
 ## Modeling Methodology & Evaluation
 
-### Planned Modeling Approaches
-To forecast weekly department sales across the 45 stores, four modeling approaches will be evaluated on our chronological validation split:
-1. **Historical Group Average (Baseline)**: Grouped mean `Weekly_Sales` by `Store`, `Dept`, and `IsHoliday` serving as an intuitive domain benchmark.
-2. **Linear Regression**: Parametric baseline modeling sales against store descriptors (`Size`, `Type`), calendar timing (`Month`, `Week`, `IsHoliday`), macro indicators (`CPI`, `Unemployment`, `Temperature`, `Fuel_Price`), and markdown indicators.
-3. **Decision Tree**: Non-linear recursive partitioning capable of capturing interaction thresholds (e.g., department-specific holiday surges).
-4. **Random Forest**: Bagged ensemble of decorrelated decision trees to model complex non-linear interactions while reducing single-tree variance.
+### Modeling Approaches
+To forecast weekly department sales across the 45 stores, four modeling approaches were evaluated on our 52-week chronological validation split:
+1. **Historical Group Average (Baseline)**: Grouped mean `Weekly_Sales` by `Store`, `Dept`, and `IsHoliday` (with a four-level fallback hierarchy) serving as an intuitive domain benchmark.
+2. **Fixed-Effects Linear Regression**: Uses `fixest::feols()` with `Store × Dept` and `Dept × IsHoliday` fixed effects (absorbing static store attributes like `Size` and `Type`) alongside linear terms for macro indicators (`CPI`, `Unemployment`, `Temperature`, `Fuel_Price`) and markdown features (`Month` and `Week` were omitted).
+3. **Single Decision Tree**: Non-linear recursive partitioning (`tidymodels` with `rpart`) trained on all predictors except `Date` and `split`.
+4. **Random Forest**: Bagged ensemble of 500 decorrelated decision trees (`tidymodels` with `ranger`) trained on the same predictor set as the single decision tree.
+
+*(Future Work: Exploring **boosted trees** such as gradient boosting / XGBoost is the logical next step to capture sharp holiday spikes where Random Forest's averaging fell short.)*
 
 ### Validation Strategy & Reproducibility
 - **Chronological Split**: To avoid lookahead bias, models are evaluated on a 52-week chronological holdout (`validation_cutoff <- ymd("2011-11-04")`).
